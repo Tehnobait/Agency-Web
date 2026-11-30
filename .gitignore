@@ -1,20 +1,13 @@
-# Виртуальное окружение
-.venv/
 venv/
-
-# Python
+env/
 __pycache__/
-*.pyc
-
-# База данных и секреты
+*.py[cod]
+*.sqlite3
 db.sqlite3
 .env
-
-# Файлы загрузок пользователей
 media/
-
-# Статика, собранная для продакшена
 staticfiles/
-
-# Настройки PyCharm
 .idea/
+.vscode/
+*.log
+.DS_Store
