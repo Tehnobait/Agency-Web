@@ -33,8 +33,9 @@ class ServiceCategory(models.Model):
 
 # Каталог услуг агентства (сущность С2)
 class Service(models.Model):
-    category = models.ForeignKey(ServiceCategory, on_delete=models.PROTECT,
-                                 related_name='services', verbose_name='Категория')
+    category = models.ForeignKey(
+        ServiceCategory, on_delete=models.PROTECT, related_name='services', verbose_name='Категория'
+    )
     title = models.CharField('Название услуги', max_length=200)
     slug = models.SlugField('ЧПУ', unique=True)
     short_description = models.CharField('Краткое описание', max_length=300)
@@ -44,9 +45,12 @@ class Service(models.Model):
     guests_max = models.PositiveSmallIntegerField('Гостей до', default=100)
     prep_days = models.PositiveSmallIntegerField('Срок подготовки, дней', default=14)
     image = models.ImageField('Изображение', upload_to='services/%Y/%m/', blank=True)
-    alt_text = models.CharField('Текстовая альтернатива изображения', max_length=200,
-                                blank=True,
-                                help_text='Обязательно для доступности (ГОСТ Р 52872)')
+    alt_text = models.CharField(
+        'Текстовая альтернатива изображения',
+        max_length=200,
+        blank=True,
+        help_text='Обязательно для доступности (ГОСТ Р 52872)',
+    )
     is_popular = models.BooleanField('Показывать на главной', default=False)
     views = models.PositiveIntegerField('Просмотры', default=0, editable=False)
     created = models.DateTimeField('Создано', auto_now_add=True)
@@ -69,8 +73,14 @@ class PortfolioCase(models.Model):
     title = models.CharField('Название кейса', max_length=200)
     slug = models.SlugField('ЧПУ', unique=True)
     event_type = models.CharField('Тип мероприятия', max_length=20, choices=EVENT_TYPES)
-    service = models.ForeignKey(Service, null=True, blank=True, on_delete=models.SET_NULL,
-                                related_name='cases', verbose_name='Связанная услуга')
+    service = models.ForeignKey(
+        Service,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='cases',
+        verbose_name='Связанная услуга',
+    )
     task = models.TextField('Задача клиента')
     big_idea = models.CharField('Общая идея (Big Idea)', max_length=300, blank=True)
     slogan = models.CharField('Слоган мероприятия', max_length=200, blank=True)
@@ -78,8 +88,9 @@ class PortfolioCase(models.Model):
     nominations = models.TextField('Система номинаций', blank=True)
     result = models.TextField('Результат')
     guests = models.PositiveSmallIntegerField('Число гостей', default=0)
-    budget = models.DecimalField('Бюджет, руб.', max_digits=10, decimal_places=2,
-                                 null=True, blank=True)
+    budget = models.DecimalField(
+        'Бюджет, руб.', max_digits=10, decimal_places=2, null=True, blank=True
+    )
     event_date = models.DateField('Дата проведения', null=True, blank=True)
     cover = models.ImageField('Обложка', upload_to='cases/%Y/%m/', blank=True)
     alt_text = models.CharField('Текстовая альтернатива обложки', max_length=200, blank=True)
@@ -101,8 +112,9 @@ class PortfolioCase(models.Model):
 
 # Дополнительные фотографии галереи кейса (сущность С13)
 class CaseImage(models.Model):
-    case = models.ForeignKey(PortfolioCase, on_delete=models.CASCADE,
-                             related_name='images', verbose_name='Кейс')
+    case = models.ForeignKey(
+        PortfolioCase, on_delete=models.CASCADE, related_name='images', verbose_name='Кейс'
+    )
     image = models.ImageField('Изображение', upload_to='cases/gallery/%Y/%m/')
     alt_text = models.CharField('Текстовая альтернатива', max_length=200)
     order = models.PositiveSmallIntegerField('Порядок', default=0)
@@ -113,7 +125,7 @@ class CaseImage(models.Model):
         ordering = ['order']
 
     def __str__(self):
-        return f'{self.case.title} — {self.alt_text}'
+        return f'{self.case.title} - {self.alt_text}'
 
 
 # Справочник категорий новостей и статей (сущность С4)
@@ -148,18 +160,17 @@ class Tag(models.Model):
 class Article(models.Model):
     KIND = [('news', 'Новость'), ('article', 'Статья')]
 
-    category = models.ForeignKey(ArticleCategory, on_delete=models.PROTECT,
-                                 related_name='articles', verbose_name='Категория')
-    tags = models.ManyToManyField(Tag, blank=True, related_name='articles',
-                                  verbose_name='Теги')
+    category = models.ForeignKey(
+        ArticleCategory, on_delete=models.PROTECT, related_name='articles', verbose_name='Категория'
+    )
+    tags = models.ManyToManyField(Tag, blank=True, related_name='articles', verbose_name='Теги')
     kind = models.CharField('Тип материала', max_length=10, choices=KIND, default='article')
     title = models.CharField('Заголовок', max_length=220)
     slug = models.SlugField('ЧПУ', unique=True)
     lead = models.CharField('Лид (краткий анонс)', max_length=300)
     body = models.TextField('Текст материала')
     image = models.ImageField('Изображение', upload_to='articles/%Y/%m/', blank=True)
-    alt_text = models.CharField('Текстовая альтернатива изображения', max_length=200,
-                                blank=True)
+    alt_text = models.CharField('Текстовая альтернатива изображения', max_length=200, blank=True)
     is_published = models.BooleanField('Опубликовано', default=True)
     published_at = models.DateTimeField('Дата публикации', default=timezone.now)
     views = models.PositiveIntegerField('Просмотры', default=0, editable=False)
@@ -179,11 +190,17 @@ class Article(models.Model):
 
 # Отзывы клиентов с премодерацией перед публикацией (сущность С6)
 class Review(models.Model):
-    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL,
-                             related_name='reviews', verbose_name='Пользователь')
+    user = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='reviews',
+        verbose_name='Пользователь',
+    )
     author_name = models.CharField('Имя автора', max_length=120)
     event_type = models.CharField('Тип мероприятия', max_length=20, choices=EVENT_TYPES)
-    rating = models.PositiveSmallIntegerField('Оценка (1–5)', default=5)
+    rating = models.PositiveSmallIntegerField('Оценка (1-5)', default=5)
     text = models.TextField('Текст отзыва')
     is_approved = models.BooleanField('Одобрен к публикации', default=False)
     created = models.DateTimeField('Оставлен', auto_now_add=True)
@@ -194,7 +211,7 @@ class Review(models.Model):
         ordering = ['-created']
 
     def __str__(self):
-        return f'{self.author_name} — {self.get_event_type_display()}'
+        return f'{self.author_name} - {self.get_event_type_display()}'
 
     @property
     def stars(self):

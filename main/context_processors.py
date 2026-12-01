@@ -13,15 +13,17 @@ def site_context(request):
     unread = 0
     is_staff_member = False
     if request.user.is_authenticated:
-        is_staff_member = (request.user.is_superuser
-                           or request.user.groups.filter(name='Staff').exists())
+        is_staff_member = (
+            request.user.is_superuser or request.user.groups.filter(name='Staff').exists()
+        )
         if is_staff_member:
-            unread = Message.objects.filter(is_read=False).exclude(
-                author=request.user).count()
+            unread = Message.objects.filter(is_read=False).exclude(author=request.user).count()
         else:
-            unread = Message.objects.filter(
-                request__user=request.user, is_read=False).exclude(
-                author=request.user).count()
+            unread = (
+                Message.objects.filter(request__user=request.user, is_read=False)
+                .exclude(author=request.user)
+                .count()
+            )
 
     return {
         'theme': theme,

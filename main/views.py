@@ -8,8 +8,10 @@ from django.views.generic import ListView, DetailView, TemplateView, FormView
 
 from orders.forms import RequestForm
 from .forms import ContactForm, ReviewForm, SearchForm
-from .models import (Service, ServiceCategory, PortfolioCase, Article,
-                     ArticleCategory, Tag, Review, Banner, EVENT_TYPES)
+from .models import (
+    Service, ServiceCategory, PortfolioCase, Article,
+    ArticleCategory, Tag, Review, Banner, EVENT_TYPES,
+)
 
 
 # Главная страница: баннеры, выборка услуг, кейсов, статей и форма заявки (Ф1)
@@ -20,11 +22,9 @@ class HomeView(TemplateView):
         ctx = super().get_context_data(**kwargs)
         ctx.update({
             'banners': Banner.current(),
-            'popular_services': Service.objects.select_related('category')
-                                               .filter(is_popular=True)[:3],
+            'popular_services': Service.objects.select_related('category').filter(is_popular=True)[:3],
             'cases': PortfolioCase.objects.filter(is_published=True)[:3],
-            'articles': Article.objects.select_related('category')
-                                       .filter(is_published=True)[:3],
+            'articles': Article.objects.select_related('category').filter(is_published=True)[:3],
             'reviews': Review.objects.filter(is_approved=True)[:2],
             'request_form': RequestForm(),
             'page_title': 'Организация праздников под ключ',
@@ -118,7 +118,8 @@ class CaseDetailView(DetailView):
         ctx = super().get_context_data(**kwargs)
         c = self.object
         ctx['related'] = PortfolioCase.objects.filter(
-            is_published=True, event_type=c.event_type).exclude(pk=c.pk)[:3]
+            is_published=True, event_type=c.event_type
+        ).exclude(pk=c.pk)[:3]
         ctx['request_form'] = RequestForm(initial={'service': c.service})
         ctx['page_title'] = c.title
         ctx['breadcrumbs'] = [('Портфолио', 'portfolio'), (c.title, None)]
@@ -133,8 +134,11 @@ class ArticleListView(ListView):
     paginate_by = settings.PAGINATE_BY
 
     def get_queryset(self):
-        qs = Article.objects.select_related('category').prefetch_related('tags') \
-                            .filter(is_published=True)
+        qs = (
+            Article.objects.select_related('category')
+            .prefetch_related('tags')
+            .filter(is_published=True)
+        )
         cat = self.request.GET.get('category')
         tag = self.request.GET.get('tag')
         kind = self.request.GET.get('kind')
@@ -175,7 +179,8 @@ class ArticleDetailView(DetailView):
         ctx = super().get_context_data(**kwargs)
         a = self.object
         ctx['related'] = Article.objects.filter(
-            is_published=True, category=a.category).exclude(pk=a.pk)[:3]
+            is_published=True, category=a.category
+        ).exclude(pk=a.pk)[:3]
         ctx['page_title'] = a.title
         ctx['breadcrumbs'] = [('Новости и статьи', 'news'), (a.title, None)]
         return ctx
@@ -211,8 +216,9 @@ def review_create(request):
         review.author_name = request.user.get_full_name() or request.user.username
         review.is_approved = False
         review.save()
-        messages.success(request,
-                         'Спасибо! Отзыв отправлен на модерацию и появится после проверки.')
+        messages.success(
+            request, 'Спасибо! Отзыв отправлен на модерацию и появится после проверки.'
+        )
     else:
         messages.error(request, 'Проверьте заполнение полей отзыва.')
     return redirect('reviews')
@@ -226,8 +232,7 @@ class ContactsView(FormView):
 
     def form_valid(self, form):
         form.save()
-        messages.success(self.request,
-                         'Сообщение отправлено. Мы ответим в течение рабочего дня.')
+        messages.success(self.request, 'Сообщение отправлено. Мы ответим в течение рабочего дня.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -254,18 +259,23 @@ class SearchView(TemplateView):
 
         if len(q) >= 2:
             ctx['services'] = Service.objects.filter(
-                Q(title__icontains=q) | Q(short_description__icontains=q)
-                | Q(content__icontains=q))
+                Q(title__icontains=q) | Q(short_description__icontains=q) | Q(content__icontains=q)
+            )
             ctx['cases'] = PortfolioCase.objects.filter(
-                Q(title__icontains=q) | Q(task__icontains=q)
-                | Q(result__icontains=q) | Q(big_idea__icontains=q),
-                is_published=True)
+                Q(title__icontains=q)
+                | Q(task__icontains=q)
+                | Q(result__icontains=q)
+                | Q(big_idea__icontains=q),
+                is_published=True,
+            )
             ctx['articles'] = Article.objects.filter(
                 Q(title__icontains=q) | Q(lead__icontains=q) | Q(body__icontains=q),
-                is_published=True)
+                is_published=True,
+            )
             ctx['reviews'] = Review.objects.filter(text__icontains=q, is_approved=True)
-            ctx['total'] = sum(ctx[k].count() for k in
-                               ('services', 'cases', 'articles', 'reviews'))
+            ctx['total'] = sum(
+                ctx[k].count() for k in ('services', 'cases', 'articles', 'reviews')
+            )
         else:
             ctx['total'] = None
         return ctx
@@ -278,12 +288,10 @@ def search_suggest(request):
     if len(q) >= 2:
         for s in Service.objects.filter(title__icontains=q)[:4]:
             data.append({'title': s.title, 'url': s.get_absolute_url(), 'type': 'Услуга'})
-        for c in PortfolioCase.objects.filter(title__icontains=q,
-                                              is_published=True)[:3]:
+        for c in PortfolioCase.objects.filter(title__icontains=q, is_published=True)[:3]:
             data.append({'title': c.title, 'url': c.get_absolute_url(), 'type': 'Кейс'})
         for a in Article.objects.filter(title__icontains=q, is_published=True)[:3]:
-            data.append({'title': a.title, 'url': a.get_absolute_url(),
-                         'type': 'Публикация'})
+            data.append({'title': a.title, 'url': a.get_absolute_url(), 'type': 'Публикация'})
     return JsonResponse({'results': data})
 
 

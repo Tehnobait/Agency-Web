@@ -5,18 +5,22 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import path, include
 from django.views.generic import TemplateView
 
-from config.sitemaps import SITEMAPS
+from .sitemaps import SITEMAPS
 
-admin.site.site_header = 'Администрирование сайта «AgencyWEB»'
+admin.site.site_header = 'Администрирование сайта "AgencyWEB"'
 admin.site.site_title = 'AgencyWEB'
 admin.site.index_title = 'Управление контентом и заявками'
 
+# Корневая маршрутизация проекта: админка, SEO-файлы и приложения
 urlpatterns = [
     path('admin/', admin.site.urls),
 
     path('sitemap.xml', sitemap, {'sitemaps': SITEMAPS}, name='sitemap_xml'),
-    path('robots.txt', TemplateView.as_view(
-        template_name='robots.txt', content_type='text/plain'), name='robots'),
+    path(
+        'robots.txt',
+        TemplateView.as_view(template_name='robots.txt', content_type='text/plain'),
+        name='robots',
+    ),
 
     path('account/', include('accounts.urls')),
     path('orders/', include('orders.urls')),
@@ -28,4 +32,4 @@ handler404 = 'main.views.custom_404'
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.BASE_DIR / 'static')
-]
+

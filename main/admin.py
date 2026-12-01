@@ -1,8 +1,10 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import (ServiceCategory, Service, PortfolioCase, CaseImage,
-                     ArticleCategory, Tag, Article, Review, Banner, ContactMessage)
+from .models import (
+    ServiceCategory, Service, PortfolioCase, CaseImage,
+    ArticleCategory, Tag, Article, Review, Banner, ContactMessage,
+)
 
 
 # Настройка раздела категорий услуг в админ-панели
@@ -20,8 +22,7 @@ class ServiceCategoryAdmin(admin.ModelAdmin):
 # Управление каталогом услуг в админ-панели
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'price_from', 'guests_range',
-                    'is_popular', 'views')
+    list_display = ('title', 'category', 'price_from', 'guests_range', 'is_popular', 'views')
     list_filter = ('category', 'is_popular')
     list_editable = ('is_popular',)
     search_fields = ('title', 'short_description', 'content')
@@ -36,7 +37,7 @@ class ServiceAdmin(admin.ModelAdmin):
 
     @admin.display(description='Гостей')
     def guests_range(self, obj):
-        return f'{obj.guests_min}–{obj.guests_max}'
+        return f'{obj.guests_min}-{obj.guests_max}'
 
 
 # Встроенная форма загрузки фотогалереи внутри карточки кейса
@@ -49,16 +50,17 @@ class CaseImageInline(admin.TabularInline):
 # Управление кейсами портфолио в админ-панели
 @admin.register(PortfolioCase)
 class PortfolioCaseAdmin(admin.ModelAdmin):
-    list_display = ('title', 'event_type', 'guests', 'event_date',
-                    'is_published', 'views')
+    list_display = ('title', 'event_type', 'guests', 'event_date', 'is_published', 'views')
     list_filter = ('event_type', 'is_published')
     list_editable = ('is_published',)
     search_fields = ('title', 'task', 'result', 'big_idea')
     prepopulated_fields = {'slug': ('title',)}
     inlines = [CaseImageInline]
     fieldsets = (
-        ('Основное', {'fields': ('title', 'slug', 'event_type', 'service',
-                                 'event_date', 'guests', 'budget')}),
+        (
+            'Основное',
+            {'fields': ('title', 'slug', 'event_type', 'service', 'event_date', 'guests', 'budget')},
+        ),
         ('Концепция', {'fields': ('big_idea', 'slogan', 'activities', 'nominations')}),
         ('Описание', {'fields': ('task', 'result')}),
         ('Обложка', {'fields': ('cover', 'alt_text')}),
@@ -123,7 +125,7 @@ class BannerAdmin(admin.ModelAdmin):
     def preview(self, obj):
         if obj.image:
             return format_html('<img src="{}" style="height:40px">', obj.image.url)
-        return '—'
+        return '-'
 
 
 # Просмотр входящих сообщений с формы контактов без права редактирования (Ф16)
