@@ -12,6 +12,7 @@ EVENT_TYPES = [
 ]
 
 
+# Справочник категорий услуг (сущность С1)
 class ServiceCategory(models.Model):
     name = models.CharField('Название', max_length=120)
     slug = models.SlugField('ЧПУ', unique=True)
@@ -30,6 +31,7 @@ class ServiceCategory(models.Model):
         return f"{reverse('services')}?category={self.slug}"
 
 
+# Каталог услуг агентства (сущность С2)
 class Service(models.Model):
     category = models.ForeignKey(ServiceCategory, on_delete=models.PROTECT,
                                  related_name='services', verbose_name='Категория')
@@ -62,6 +64,7 @@ class Service(models.Model):
         return reverse('service_detail', kwargs={'slug': self.slug})
 
 
+# Кейсы реализованных мероприятий для портфолио (сущность С3)
 class PortfolioCase(models.Model):
     title = models.CharField('Название кейса', max_length=200)
     slug = models.SlugField('ЧПУ', unique=True)
@@ -96,6 +99,7 @@ class PortfolioCase(models.Model):
         return reverse('case_detail', kwargs={'slug': self.slug})
 
 
+# Дополнительные фотографии галереи кейса (сущность С13)
 class CaseImage(models.Model):
     case = models.ForeignKey(PortfolioCase, on_delete=models.CASCADE,
                              related_name='images', verbose_name='Кейс')
@@ -112,6 +116,7 @@ class CaseImage(models.Model):
         return f'{self.case.title} — {self.alt_text}'
 
 
+# Справочник категорий новостей и статей (сущность С4)
 class ArticleCategory(models.Model):
     name = models.CharField('Название', max_length=120)
     slug = models.SlugField('ЧПУ', unique=True)
@@ -125,6 +130,7 @@ class ArticleCategory(models.Model):
         return self.name
 
 
+# Теги для группировки публикаций (сущность С14)
 class Tag(models.Model):
     name = models.CharField('Тег', max_length=60)
     slug = models.SlugField('ЧПУ', unique=True)
@@ -138,6 +144,7 @@ class Tag(models.Model):
         return self.name
 
 
+# Новости и экспертные статьи агентства (сущность С5)
 class Article(models.Model):
     KIND = [('news', 'Новость'), ('article', 'Статья')]
 
@@ -170,6 +177,7 @@ class Article(models.Model):
         return reverse('article_detail', kwargs={'slug': self.slug})
 
 
+# Отзывы клиентов с премодерацией перед публикацией (сущность С6)
 class Review(models.Model):
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL,
                              related_name='reviews', verbose_name='Пользователь')
@@ -193,6 +201,7 @@ class Review(models.Model):
         return '★' * self.rating + '☆' * (5 - self.rating)
 
 
+# Рекламные баннеры главной страницы с ограничением дат показа (сущность С7)
 class Banner(models.Model):
     title = models.CharField('Заголовок', max_length=200)
     subtitle = models.CharField('Подзаголовок', max_length=300, blank=True)
@@ -224,6 +233,7 @@ class Banner(models.Model):
         )
 
 
+# Обращения пользователей с формы обратной связи (сущность С8)
 class ContactMessage(models.Model):
     name = models.CharField('Имя', max_length=120)
     email = models.EmailField('E-mail')
