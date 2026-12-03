@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load site_extras humanize %}
+
+{% block title %}{{ case.title }} - портфолио агентства "{{ site_name }}"{% endblock %}
+
+{% block content %}
+<article class="container section">
+    <p class="card-meta">{{ case.get_event_type_display }}{% if case.event_date %}
+        · {{ case.event_date|date:"d F Y" }}{% endif %}</p>
+    <h1>{{ case.title }}</h1>
+    {% if case.slogan %}<p class="slogan">"{{ case.slogan }}"</p>{% endif %}
+
+    <dl class="params" aria-label="Параметры мероприятия">
+        <div><dt>Гостей</dt><dd>{{ case.guests }}</dd></div>
+        {% if case.budget %}<div><dt>Бюджет</dt>
+            <dd>{{ case.budget|floatformat:0|intcomma }} ₽</dd></div>{% endif %}
+        {% if case.service %}<div><dt>Услуга</dt>
+            <dd><a href="{{ case.service.get_absolute_url }}">{{ case.service.title }}</a></dd></div>{% endif %}
+    </dl>
+
+    {% if case.cover %}
+        <figure class="figure">
+            <img src="{{ case.cover.url }}" alt="{{ case.alt_text }}">
+        </figure>
+    {% endif %}
+
+    <div class="case-blocks">
+        <section><h2>Задача клиента</h2><div class="prose">{{ case.task|paragraphs }}</div></section>
+        {% if case.big_idea %}
+            <section><h2>Общая идея (Big Idea)</h2><p class="prose">{{ case.big_idea }}</p></section>
+        {% endif %}
+        {% if case.activities %}
+            <section><h2>Активности</h2><div class="prose">{{ case.activities|paragraphs }}</div></section>
+        {% endif %}
+        {% if case.nominations %}
+            <section><h2>Номинации и конкурсная часть</h2>
+                <div class="prose">{{ case.nominations|paragraphs }}</div></section>
+        {% endif %}
+        <section><h2>Результат</h2><div class="prose">{{ case.result|paragraphs }}</div></section>
+    </div>
+
+    {% if case.images.all %}
+        <section>
+            <h2>Фотогалерея</h2>
+            <div class="gallery">
+                {% for img in case.images.all %}
+                    <figure>
+                        <img src="{{ img.image.url }}" alt="{{ img.alt_text }}" loading="lazy">
+                        <figcaption>{{ img.alt_text }}</figcaption>
+                    </figure>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</article>
+
+{% if related %}
+<section class="section section--muted">
+    <div class="container">
+        <h2>Похожие мероприятия</h2>
+        {% include 'includes/card_grid.html' with items=related kind='case' %}
+    </div>
+</section>
+{% endif %}
+
+<div class="container section">
+    {% include 'includes/request_form.html' with form=request_form %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Отзывы клиентов - агентство "{{ site_name }}"{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Отзывы</h1>
+    <p class="lead">
+        Публикуем отзывы только от реальных заказчиков. Оставить отзыв может
+        авторизованный пользователь; перед публикацией отзыв проверяет менеджер.
+    </p>
+
+    <div class="reviews-list">
+        {% for r in reviews %}
+            <blockquote class="review review--full">
+                <p class="review-rating">
+                    <span aria-hidden="true">{{ r.stars }}</span>
+                    <span class="visually-hidden">Оценка {{ r.rating }} из 5</span>
+                </p>
+                <p>{{ r.text|linebreaksbr }}</p>
+                <footer>
+                    <strong>{{ r.author_name }}</strong> -
+                    {{ r.get_event_type_display }},
+                    <time datetime="{{ r.created|date:'Y-m-d' }}">{{ r.created|date:"d.m.Y" }}</time>
+                </footer>
+            </blockquote>
+        {% empty %}
+            <p class="empty">Отзывов пока нет - будьте первым.</p>
+        {% endfor %}
+    </div>
+
+    {% include 'includes/pagination.html' %}
+</section>
+
+<section class="section section--muted">
+    <div class="container">
+        <h2>Оставить отзыв</h2>
+        {% if user.is_authenticated %}
+            <form action="{% url 'review_create' %}" method="post" class="form form-narrow">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-row {% if field.errors %}has-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<p class="field-error" role="alert">{{ field.errors|join:' ' }}</p>{% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">Отправить на модерацию</button>
+            </form>
+        {% else %}
+            <p>
+                Чтобы оставить отзыв, <a href="{% url 'login' %}?next={% url 'reviews' %}">войдите</a>
+                или <a href="{% url 'register' %}">зарегистрируйтесь</a>.
+            </p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

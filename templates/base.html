@@ -1,0 +1,43 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru" data-theme="{{ theme }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ page_title|default:"Организация праздников" }} - {{ site_name }}{% endblock %}</title>
+    <meta name="description" content='{% block description %}Агентство "{{ site_name }}": организация свадеб, детских праздников, юбилеев и корпоративных мероприятий под ключ.{% endblock %}'>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+    {% if theme == 'accessible' %}
+        <link rel="stylesheet" href="{% static 'css/theme-accessible.css' %}" id="theme-css">
+    {% else %}
+        <link rel="stylesheet" href="{% static 'css/theme-default.css' %}" id="theme-css">
+    {% endif %}
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main-content">Перейти к основному содержанию</a>
+
+{% include 'includes/header.html' %}
+
+<main id="main-content" role="main">
+    {% if messages %}
+        <div class="container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if breadcrumbs %}{% include 'includes/breadcrumbs.html' %}{% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+{% include 'includes/footer.html' %}
+
+<script src="{% static 'js/site.js' %}" defer></script>
+<script src="{% static 'js/search-live.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
+

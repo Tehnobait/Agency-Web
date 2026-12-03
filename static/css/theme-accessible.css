@@ -1,0 +1,101 @@
+:root {
+    --bg:               #000000;
+    --surface:          #0D0D0D;
+    --card-bg:          #000000;
+    --hero-bg:          #000000;
+    --header-bg:        #000000;
+    --topbar-bg:        #000000;
+    --topbar-text:      #FFFF00;
+    --topbar-link:      #FFFF00;
+    --topbar-hover:     #FFFFFF;
+    --footer-bg:        #000000;
+    --footer-text:      #FFFF00;
+
+    --text:             #FFFF00;
+    --text-muted:       #FFFFFF;
+    --heading:          #FFFF00;
+
+    --primary:          #FFFF00;
+    --primary-hover:    #FFFFFF;
+    --primary-contrast: #000000;
+    --accent:           #FFFFFF;
+    --accent-strong:    #FFFF00;
+    --accent-contrast:  #000000;
+
+    --link:             #FFFF00;
+    --link-hover:       #FFFFFF;
+
+    --border:           #FFFF00;
+    --border-strong:    #FFFF00;
+    --border-w:         3px;
+    --radius:           0;
+    --radius-lg:        0;
+    --shadow:           none;
+
+    --focus-color:      #FFFFFF;
+    --focus-width:      4px;
+
+    --font-base:        Arial, Verdana, 'Segoe UI', sans-serif;
+    --font-display:     Arial, Verdana, 'Segoe UI', sans-serif;
+    --fs-base:          22px;
+    --lh-base:          1.9;
+
+    --tap:              48px;
+
+    --danger:           #FFFFFF;
+    --danger-bg:        #1A1A1A;
+    --success-bg:       #0D0D0D;
+    --mark-bg:          #FFFF00;
+    --mark-text:        #000000;
+
+    --st-new:           #FFFF00;
+    --st-work:          #FFFF00;
+    --st-approve:       #FFFF00;
+    --st-done:          #FFFFFF;
+    --st-reject:        #FFFFFF;
+}
+
+body { letter-spacing: .02em; word-spacing: .08em; }
+
+.feature-icon, .logo-mark, .step-num, .media-placeholder--hero,
+.error-code {
+    background: none !important;
+    color: var(--text) !important;
+}
+.logo-mark, .step-num { border: 3px solid var(--border); }
+
+.hero-media, .card-media { display: none !important; }
+.banner, .decor, .hero-overlay { display: none !important; }
+
+.figure img, .gallery img, .map-placeholder iframe {
+    filter: grayscale(100%) contrast(140%);
+    border: 3px solid var(--border);
+}
+
+a { text-decoration: underline !important; text-underline-offset: 3px; }
+
+.btn, .chip, .tag, .card, .feature, .kpi-card, .review, .chat-msg,
+input, select, textarea, .search-suggest, .params > div, .cabinet-nav, .request-block, .auth-box {
+    border: 3px solid var(--border) !important;
+}
+.btn-ghost { color: var(--text); }
+.review { border-left-width: 8px !important; }
+
+.btn, .chip, .main-nav a, .pagination a, .pagination .current {
+    min-height: 48px; padding-block: 12px;
+}
+
+.table th, .table td { border: 2px solid var(--border); }
+
+html { scroll-behavior: auto; }
+*, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.btn-primary, .btn-accent { color: #000000 !important; }
+.btn-primary:hover, .btn-accent:hover { background: #FFFF00 !important; color: #000000 !important; }
+.logo-img { filter: grayscale(100%) contrast(140%); border: 2px solid var(--border); }

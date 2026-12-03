@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Личный кабинет</h1>
+
+    <div class="cabinet">
+        <aside class="cabinet-nav">
+            <h2>Разделы</h2>
+            <ul>
+                <li><a href="{% url 'profile' %}" aria-current="page">Профиль</a></li>
+                <li><a href="{% url 'my_requests' %}">Мои заявки ({{ requests_total }})</a></li>
+                {% if is_staff_member %}
+                    <li><a href="{% url 'staff_requests' %}">Обработка заявок</a></li>
+                    <li><a href="{% url 'staff_create_client' %}">Создать клиента</a></li>
+                    <li><a href="{% url 'analytics' %}">Аналитика</a></li>
+                {% endif %}
+                {% if user.is_superuser %}
+                    <li><a href="/admin/">Панель администратора</a></li>
+                {% endif %}
+            </ul>
+            <p class="role-badge">Роль: {{ user.profile.role }}</p>
+        </aside>
+
+        <div class="cabinet-main">
+            <h2>Данные профиля</h2>
+            <form method="post" class="form form-grid" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-row {% if field.name == 'prefers_accessible_theme' %}form-row--full{% endif %}
+                                {% if field.errors %}has-error{% endif %}">
+                        {% if field.name == 'prefers_accessible_theme' %}
+                            <label class="checkbox">{{ field }} <span>{{ field.label }}</span></label>
+                        {% else %}
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                        {% endif %}
+                        {% if field.errors %}
+                            <p class="field-error" role="alert">{{ field.errors|join:' ' }}</p>{% endif %}
+                    </div>
+                {% endfor %}
+                <div class="form-row form-row--full">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+
+            <h2>Последние заявки</h2>
+            {% if requests %}
+                <table class="table">
+                    <caption class="visually-hidden">Список последних заявок пользователя</caption>
+                    <thead>
+                        <tr><th scope="col">№</th><th scope="col">Создана</th>
+                            <th scope="col">Услуга</th><th scope="col">Статус</th>
+                            <th scope="col">Действие</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for r in requests %}
+                        <tr>
+                            <td>{{ r.pk }}</td>
+                            <td>{{ r.created|date:"d.m.Y H:i" }}</td>
+                            <td>{{ r.service|default:"-" }}</td>
+                            <td><span class="badge {{ r.status_css }}">
+                                <span aria-hidden="true">{{ r.status_icon }}</span>
+                                {{ r.get_status_display }}</span></td>
+                            <td><a href="{{ r.get_absolute_url }}">Открыть</a></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                <p><a href="{% url 'my_requests' %}">Все мои заявки &rarr;</a></p>
+            {% else %}
+                <p class="empty">Заявок пока нет.
+                   <a href="{% url 'services' %}">Выбрать услугу</a> и отправить заявку.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

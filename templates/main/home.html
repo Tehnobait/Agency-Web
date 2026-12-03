@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Агентство "{{ site_name }}" - организация праздников под ключ{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="container hero-inner">
+        {% with banner=banners.first %}
+            <div class="hero-text">
+                <h1>{% if banner %}{{ banner.title }}{% else %}Организация праздников под ключ{% endif %}</h1>
+                <p class="lead">
+                    {% if banner and banner.subtitle %}{{ banner.subtitle }}
+                    {% else %}Агентство "{{ site_name }}" берёт на себя полный цикл подготовки:
+                        концепцию, подбор площадки, декор, ведущего, технику и координацию в день события.{% endif %}
+                </p>
+                <p class="hero-actions">
+                    <a class="btn btn-primary btn-lg" href="#request">Рассчитать мероприятие</a>
+                    <a class="btn btn-ghost btn-lg" href="{% url 'portfolio' %}">Смотреть портфолио</a>
+                </p>
+            </div>
+            <div class="hero-media">
+                {% if banner and banner.image %}
+                    <img src="{{ banner.image.url }}" alt="{{ banner.alt_text }}">
+                {% else %}
+                    <div class="media-placeholder media-placeholder--hero" aria-hidden="true">{{ site_name }}</div>
+                {% endif %}
+            </div>
+        {% endwith %}
+    </div>
+</section>
+
+<section class="container section">
+    <h2>Почему к нам обращаются</h2>
+    <div class="grid grid-4 features">
+        <div class="feature"><span class="feature-icon" aria-hidden="true">01</span>
+            <h3>Фиксированная смета</h3>
+            <p>Согласуем стоимость до начала работ - итоговая сумма не меняется.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">02</span>
+            <h3>Один менеджер</h3>
+            <p>С вами работает один координатор от заявки до завершения мероприятия.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">03</span>
+            <h3>Проверенные подрядчики</h3>
+            <p>Своя база ведущих, артистов, декораторов, звука и света.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">04</span>
+            <h3>Работа в срок</h3>
+            <p>Готовим мероприятие от 7 дней, для срочных задач есть экспресс-формат.</p></div>
+    </div>
+</section>
+
+<section class="container section">
+    <div class="section-head">
+        <h2>Популярные услуги</h2>
+        <a class="section-link" href="{% url 'services' %}">Все услуги &rarr;</a>
+    </div>
+    {% include 'includes/card_grid.html' with items=popular_services kind='service' %}
+</section>
+
+<section class="section section--muted">
+    <div class="container">
+        <div class="section-head">
+            <h2>Последние мероприятия</h2>
+            <a class="section-link" href="{% url 'portfolio' %}">Всё портфолио &rarr;</a>
+        </div>
+        {% include 'includes/card_grid.html' with items=cases kind='case' %}
+    </div>
+</section>
+
+<section class="container section">
+    <h2>Как мы работаем</h2>
+    <ol class="steps">
+        <li><span class="step-num">1</span><h3>Заявка</h3>
+            <p>Вы оставляете форму или звоните - мы задаём уточняющие вопросы.</p></li>
+        <li><span class="step-num">2</span><h3>Концепция и смета</h3>
+            <p>В течение 2 дней присылаем идею мероприятия и расчёт бюджета.</p></li>
+        <li><span class="step-num">3</span><h3>Подготовка</h3>
+            <p>Бронируем площадку и подрядчиков, согласуем сценарий и тайминг.</p></li>
+        <li><span class="step-num">4</span><h3>Проведение</h3>
+            <p>Координатор находится на площадке от монтажа до разбора.</p></li>
+    </ol>
+</section>
+
+<section class="container section">
+    <div class="section-head">
+        <h2>Новости и полезные статьи</h2>
+        <a class="section-link" href="{% url 'news' %}">Все публикации &rarr;</a>
+    </div>
+    {% include 'includes/card_grid.html' with items=articles kind='article' %}
+</section>
+
+{% if reviews %}
+<section class="section section--muted">
+    <div class="container">
+        <div class="section-head">
+            <h2>Что говорят клиенты</h2>
+            <a class="section-link" href="{% url 'reviews' %}">Все отзывы &rarr;</a>
+        </div>
+        <div class="grid grid-2">
+            {% for r in reviews %}
+                <blockquote class="review">
+                    <p class="review-rating"><span aria-hidden="true">{{ r.stars }}</span>
+                        <span class="visually-hidden">Оценка {{ r.rating }} из 5</span></p>
+                    <p>{{ r.text|truncatewords:40 }}</p>
+                    <footer>{{ r.author_name }} - {{ r.get_event_type_display }},
+                        {{ r.created|date:"F Y" }}</footer>
+                </blockquote>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<div class="container section">
+    {% include 'includes/request_form.html' with form=request_form %}
+</div>
+
+{% endblock %}

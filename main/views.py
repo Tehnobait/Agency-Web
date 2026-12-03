@@ -50,9 +50,11 @@ class ServiceListView(ListView):
         ctx = super().get_context_data(**kwargs)
         ctx['categories'] = ServiceCategory.objects.all()
         ctx['active_category'] = self.request.GET.get('category', '')
+        ctx['request_form'] = RequestForm()
         ctx['page_title'] = 'Услуги'
         ctx['breadcrumbs'] = [('Услуги', None)]
         return ctx
+
 
 
 # Детальная страница услуги с подсчетом просмотров и похожими услугами (Ф2)

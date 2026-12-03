@@ -1,0 +1,55 @@
+<section class="request-block" id="request">
+    <div class="request-inner">
+        <h2>Рассчитать мероприятие</h2>
+        <p>Укажите параметры события - менеджер свяжется с вами в течение рабочего дня
+           для уточнения деталей и подготовки сметы.</p>
+
+        <form action="{% url 'request_create' %}" method="post" class="form form-grid"
+              novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form.visible_fields %}
+                {% if field.name != 'consent' %}
+                    <div class="form-row {% if field.errors %}has-error{% endif %}
+                                {% if field.name == 'comment' %}form-row--full{% endif %}">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}{% if field.field.required %}
+                            <span class="req" aria-hidden="true">*</span>
+                            <span class="visually-hidden">обязательное поле</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="help">{{ field.help_text }}</small>{% endif %}
+                        {% if field.errors %}
+                            <p class="field-error" role="alert"
+                               id="err-{{ field.name }}">{{ field.errors|join:' ' }}</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <div class="form-row form-row--full consent
+                        {% if form.consent.errors %}has-error{% endif %}">
+                <label class="checkbox">
+                    {{ form.consent }}
+                    <span>Я согласен на обработку персональных данных и ознакомлен с
+                        <a href="{% url 'privacy' %}" target="_blank" rel="noopener">политикой</a>
+                    </span>
+                </label>
+                {% if form.consent.errors %}
+                    <p class="field-error" role="alert">{{ form.consent.errors|join:' ' }}</p>
+                {% endif %}
+            </div>
+
+            <div class="form-row form-row--full">
+                <button type="submit" class="btn btn-primary btn-lg">Отправить заявку</button>
+            </div>
+        </form>
+    </div>
+</section>
+

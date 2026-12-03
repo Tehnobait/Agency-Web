@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load site_extras %}
+
+{% block title %}{{ article.title }} - {{ site_name }}{% endblock %}
+{% block description %}{{ article.lead }}{% endblock %}
+
+{% block content %}
+<article class="container section article-page">
+    <p class="card-meta">
+        {{ article.get_kind_display }} ·
+        <a href="{% url 'news' %}?category={{ article.category.slug }}">{{ article.category.name }}</a>
+        · <time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"d F Y" }}</time>
+    </p>
+    <h1>{{ article.title }}</h1>
+    <p class="lead">{{ article.lead }}</p>
+
+    {% if article.image %}
+        <figure class="figure">
+            <img src="{{ article.image.url }}" alt="{{ article.alt_text }}">
+        </figure>
+    {% endif %}
+
+    <div class="prose">{{ article.body|paragraphs }}</div>
+
+    {% if article.tags.all %}
+        <p class="tag-line">
+            {% for t in article.tags.all %}
+                <a class="tag" href="{% url 'news' %}?tag={{ t.slug }}">#{{ t.name }}</a>
+            {% endfor %}
+        </p>
+    {% endif %}
+
+    <p class="cta-inline">
+        <a class="btn btn-primary" href="{% url 'contacts' %}">Задать вопрос менеджеру</a>
+        <a class="btn btn-ghost" href="{% url 'news' %}">&larr; Ко всем публикациям</a>
+    </p>
+</article>
+
+{% if related %}
+<section class="container section">
+    <h2>Читайте также</h2>
+    {% include 'includes/card_grid.html' with items=related kind='article' %}
+</section>
+{% endif %}
+{% endblock %}

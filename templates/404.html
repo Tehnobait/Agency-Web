@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Страница не найдена (404) - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <div class="error-page">
+        <p class="error-code" aria-hidden="true">404</p>
+        <h1>Такой страницы у нас нет</h1>
+        <p class="lead">
+            Вы запросили адрес <code>{{ requested_path }}</code>, но он не существует.
+            Возможно, страница была переименована или в ссылке опечатка.
+        </p>
+
+        <form action="{% url 'search' %}" method="get" class="search-form search-form--big" role="search">
+            <label for="err-search" class="visually-hidden">Поиск по сайту</label>
+            <input type="search" id="err-search" name="q" placeholder="Найти услугу, кейс или статью">
+            <button type="submit" class="btn btn-primary">Искать</button>
+        </form>
+
+        <h2>Куда можно перейти</h2>
+        <ul class="link-list">
+            <li><a href="{% url 'home' %}">Главная страница</a></li>
+            <li><a href="{% url 'services' %}">Услуги агентства</a></li>
+            <li><a href="{% url 'portfolio' %}">Портфолио мероприятий</a></li>
+            <li><a href="{% url 'news' %}">Новости и статьи</a></li>
+            <li><a href="{% url 'reviews' %}">Отзывы клиентов</a></li>
+            <li><a href="{% url 'contacts' %}">Контакты</a></li>
+            <li><a href="{% url 'sitemap_page' %}">Карта сайта - полный перечень разделов</a></li>
+        </ul>
+
+        {% if popular_services %}
+            <h2>Популярные услуги</h2>
+            <div class="grid grid-3">
+                {% for s in popular_services %}
+                    <article class="card">
+                        <div class="card-body">
+                            <h3 class="card-title"><a href="{{ s.get_absolute_url }}">{{ s.title }}</a></h3>
+                            <p>{{ s.short_description }}</p>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

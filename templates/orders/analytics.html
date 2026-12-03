@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load humanize site_extras %}
+{% block title %}Аналитика заявок - Agency{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <h1>Аналитика заявок</h1>
+        <p class="lead">Сводка по обращениям клиентов: структура спроса, динамика и конверсия.</p>
+
+        <div class="grid grid-4" style="margin-bottom: 2rem;">
+            <div class="kpi-card">
+                <p class="kpi-value">{{ total }}</p>
+                <p>всего заявок</p>
+            </div>
+            <div class="kpi-card">
+                <p class="kpi-value">{{ done }}</p>
+                <p>выполнено</p>
+            </div>
+            <div class="kpi-card">
+                <p class="kpi-value">{{ conversion }}%</p>
+                <p>доля выполненных</p>
+            </div>
+            <div class="kpi-card">
+                <p class="kpi-value">
+                    {% if avg_budget %}{{ avg_budget|floatformat:0|intcomma }} ₽{% else %}-{% endif %}
+                </p>
+                <p>средний заявленный бюджет</p>
+            </div>
+        </div>
+
+        <h2>Распределение по услугам</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <caption class="visually-hidden">Число заявок по услугам</caption>
+                <thead>
+                    <tr>
+                        <th>Услуга</th>
+                        <th>Заявок</th>
+                        <th>Выполнено</th>
+                        <th>Средний бюджет</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in by_service %}
+                        <tr>
+                            <td>{{ row.service__title|default:"Без указания услуги" }}</td>
+                            <td>{{ row.total }}</td>
+                            <td>{{ row.done }}</td>
+                            <td>
+                                {% if row.avg_budget %}{{ row.avg_budget|floatformat:0|intcomma }} ₽
+                                {% else %}-{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Динамика по месяцам</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <caption class="visually-hidden">Число заявок по месяцам</caption>
+                <thead>
+                    <tr>
+                        <th>Месяц</th>
+                        <th>Заявок</th>
+                        <th>Диаграмма</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in by_month %}
+                        <tr>
+                            <td>{{ row.m }}</td>
+                            <td>{{ row.total }}</td>
+                            <td><span class="bar" style="--w: {{ row.total }};"></span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Распределение по статусам</h2>
+        <ul>
+            {% for row in status_rows %}
+                <li>{{ by_status|get_item:row.status|default:row.status }} - {{ row.total }}</li>
+            {% endfor %}
+        </ul>
+
+        <p><a class="btn btn-primary" href="{% url 'analytics_csv' %}">Выгрузить заявки в CSV</a></p>
+    </div>
+</section>
+{% endblock %}

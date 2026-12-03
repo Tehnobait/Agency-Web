@@ -1,0 +1,28 @@
+{% load site_extras %}
+{% if is_paginated %}
+<nav class="pagination" aria-label="Постраничная навигация">
+    <ul>
+        {% if page_obj.has_previous %}
+            <li><a href="?{% query_replace page=page_obj.previous_page_number %}"
+                   rel="prev">&larr; Назад</a></li>
+        {% endif %}
+
+        {% for num in paginator.page_range %}
+            {% if num == page_obj.number %}
+                <li><span class="current" aria-current="page">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li><a href="?{% query_replace page=num %}">{{ num }}</a></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <li><a href="?{% query_replace page=page_obj.next_page_number %}"
+                   rel="next">Вперёд &rarr;</a></li>
+        {% endif %}
+    </ul>
+    <p class="pagination-info">
+        Страница {{ page_obj.number }} из {{ paginator.num_pages }},
+        всего материалов: {{ paginator.count }}
+    </p>
+</nav>
+{% endif %}

@@ -48,3 +48,7 @@ def query_replace(context, **kwargs):
         else:
             query[key] = value
     return query.urlencode()
+
+@register.filter
+def get_item(mapping, key):
+    return mapping.get(key) if isinstance(mapping, dict) else ''

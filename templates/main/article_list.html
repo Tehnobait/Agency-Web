@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Новости и статьи - агентство "{{ site_name }}"{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Новости и статьи</h1>
+    <p class="lead">
+        Новости агентства и практические материалы о подготовке мероприятий:
+        бюджеты, чек-листы, форматы, тренды.
+    </p>
+
+    <nav class="filters" aria-label="Фильтр публикаций">
+        <a class="chip {% if not active_category and not request.GET.kind %}chip--active{% endif %}"
+           href="{% url 'news' %}">Все публикации</a>
+        <a class="chip {% if request.GET.kind == 'news' %}chip--active{% endif %}"
+           href="?kind=news">Только новости</a>
+        <a class="chip {% if request.GET.kind == 'article' %}chip--active{% endif %}"
+           href="?kind=article">Только статьи</a>
+        {% for cat in categories %}
+            <a class="chip {% if active_category == cat.slug %}chip--active{% endif %}"
+               href="?category={{ cat.slug }}">{{ cat.name }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if tags %}
+        <p class="tag-line">Теги:
+            {% for t in tags %}
+                <a class="tag {% if active_tag == t.slug %}tag--active{% endif %}"
+                   href="?tag={{ t.slug }}">#{{ t.name }}</a>
+            {% endfor %}
+        </p>
+    {% endif %}
+
+    {% include 'includes/card_grid.html' with items=articles kind='article' %}
+    {% include 'includes/pagination.html' %}
+</section>
+{% endblock %}

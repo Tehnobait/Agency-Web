@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load site_extras humanize %}
+
+{% block title %}{{ service.title }} - услуги агентства "{{ site_name }}"{% endblock %}
+{% block description %}{{ service.short_description }}{% endblock %}
+
+{% block content %}
+<article class="container section">
+    <h1>{{ service.title }}</h1>
+    <p class="lead">{{ service.short_description }}</p>
+
+    <dl class="params" aria-label="Основные параметры услуги">
+        <div><dt>Бюджет</dt><dd>от {{ service.price_from|floatformat:0|intcomma }} ₽</dd></div>
+        <div><dt>Число гостей</dt><dd>{{ service.guests_min }}-{{ service.guests_max }}</dd></div>
+        <div><dt>Срок подготовки</dt><dd>от {{ service.prep_days }} дней</dd></div>
+        <div><dt>Категория</dt>
+            <dd><a href="{% url 'services' %}?category={{ service.category.slug }}">{{ service.category.name }}</a></dd></div>
+    </dl>
+
+    {% if service.image %}
+        <figure class="figure">
+            <img src="{{ service.image.url }}" alt="{{ service.alt_text }}">
+            {% if service.alt_text %}<figcaption>{{ service.alt_text }}</figcaption>{% endif %}
+        </figure>
+    {% endif %}
+
+    <div class="prose">{{ service.content|paragraphs }}</div>
+
+    <p class="cta-inline">
+        <a class="btn btn-primary btn-lg" href="#request">Рассчитать эту услугу</a>
+        <a class="btn btn-ghost btn-lg" href="tel:{{ site_phone }}">Позвонить {{ site_phone }}</a>
+    </p>
+</article>
+
+{% if cases %}
+<section class="section section--muted">
+    <div class="container">
+        <h2>Примеры мероприятий по этой услуге</h2>
+        {% include 'includes/card_grid.html' with items=cases kind='case' %}
+    </div>
+</section>
+{% endif %}
+
+{% if related %}
+<section class="container section">
+    <h2>Другие услуги категории "{{ service.category.name }}"</h2>
+    {% include 'includes/card_grid.html' with items=related kind='service' %}
+</section>
+{% endif %}
+
+<div class="container section">
+    {% include 'includes/request_form.html' with form=request_form %}
+</div>
+{% endblock %}

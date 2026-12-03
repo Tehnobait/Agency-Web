@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load site_extras %}
+
+
+{% block title %}Обработка заявок - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Обработка заявок</h1>
+
+    <nav class="filters" aria-label="Фильтр заявок по статусу">
+        <a class="chip {% if not active_status %}chip--active{% endif %}"
+           href="{% url 'staff_requests' %}">Все</a>
+        {% for code, label in statuses %}
+            <a class="chip {% if active_status == code %}chip--active{% endif %}"
+               href="?status={{ code }}">{{ label }} ({{ counters|get_item:code|default:0 }})</a>
+        {% endfor %}
+        <a class="chip" href="{% url 'staff_create_client' %}">+ Новый клиент</a>
+        <a class="chip" href="{% url 'analytics' %}">Аналитика</a>
+    </nav>
+
+    <form action="" method="get" class="search-form search-form--inline" role="search">
+        <label for="staff-q" class="visually-hidden">Поиск по заявкам</label>
+        <input type="search" id="staff-q" name="q" value="{{ q }}"
+               placeholder="Имя, телефон, e-mail или текст">
+        {% if active_status %}<input type="hidden" name="status" value="{{ active_status }}">{% endif %}
+        <button type="submit" class="btn btn-primary">Найти</button>
+    </form>
+
+    <table class="table">
+        <caption class="visually-hidden">Список заявок для обработки</caption>
+        <thead>
+            <tr><th scope="col">№</th><th scope="col">Дата</th><th scope="col">Клиент</th>
+                <th scope="col">Телефон</th><th scope="col">Услуга</th>
+                <th scope="col">Событие</th><th scope="col">Бюджет</th>
+                <th scope="col">Статус</th><th scope="col">Менеджер</th>
+                <th scope="col">Источник</th><th scope="col"></th></tr>
+        </thead>
+        <tbody>
+        {% for r in requests %}
+            <tr>
+                <td>{{ r.pk }}</td>
+                <td>{{ r.created|date:"d.m.Y H:i" }}</td>
+                <td>{{ r.name }}</td>
+                <td><a href="tel:{{ r.phone }}">{{ r.phone }}</a></td>
+                <td>{{ r.service|default:"-" }}</td>
+                <td>{{ r.event_date|date:"d.m.Y"|default:"-" }}{% if r.guests %} / {{ r.guests }} гост.{% endif %}</td>
+                <td>{{ r.budget|default:"-" }}</td>
+                <td><span class="badge {{ r.status_css }}">
+                    <span aria-hidden="true">{{ r.status_icon }}</span>
+                    {{ r.get_status_display }}</span></td>
+                <td>{{ r.manager.get_full_name|default:"-" }}</td>
+                <td>{{ r.get_source_display }}</td>
+                <td><a href="{% url 'staff_request_update' r.pk %}">Обработать</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="11" class="empty">Заявок по заданному условию нет.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% include 'includes/pagination.html' %}
+</section>
+{% endblock %}
+

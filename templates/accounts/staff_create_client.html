@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Создание клиента - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <div class="auth-box">
+        <h1>Создание учётной записи клиента</h1>
+        <p>Сценарий для телефонного обращения: заполните данные клиента и задайте временный
+           пароль. Система создаст учётную запись и зарегистрирует новую заявку.</p>
+
+        <form method="post" class="form" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-row {% if field.errors %}has-error{% endif %}">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}{% if field.field.required %}
+                        <span class="req" aria-hidden="true">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <p class="field-error" role="alert">{{ field.errors|join:' ' }}</p>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-lg">Создать клиента и заявку</button>
+            <a class="btn btn-ghost" href="{% url 'staff_requests' %}">Отмена</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

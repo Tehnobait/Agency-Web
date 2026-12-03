@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Портфолио мероприятий - агентство "{{ site_name }}"{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Портфолио</h1>
+    <p class="lead">
+        Реализованные мероприятия с описанием задачи, идеи и результата.
+        Каждый кейс - это фактический проект: бюджет, число гостей и состав работ указаны
+        так, как было в действительности.
+    </p>
+
+    <nav class="filters" aria-label="Фильтр по типу мероприятия">
+        <a class="chip {% if not active_type %}chip--active{% endif %}"
+           href="{% url 'portfolio' %}">Все мероприятия</a>
+        {% for code, label in event_types %}
+            <a class="chip {% if active_type == code %}chip--active{% endif %}"
+               href="?type={{ code }}">{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    {% include 'includes/card_grid.html' with items=cases kind='case' %}
+    {% include 'includes/pagination.html' %}
+</section>
+{% endblock %}

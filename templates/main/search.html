@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load site_extras %}
+
+{% block title %}{% if query %}Поиск: {{ query }}{% else %}Поиск по сайту{% endif %} - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Поиск по сайту</h1>
+
+    <form action="{% url 'search' %}" method="get" class="search-form search-form--big"
+          role="search">
+        <label for="q-big" class="visually-hidden">Поисковый запрос</label>
+        <input type="search" id="q-big" name="q" value="{{ query }}"
+               placeholder="Например: корпоратив, свадьба, декор">
+        <button type="submit" class="btn btn-primary">Искать</button>
+    </form>
+
+    {% if total is None %}
+        <p class="empty">Введите не менее двух символов.</p>
+    {% elif total == 0 %}
+        <div class="alert alert-info" role="status">
+            <p>По запросу "{{ query }}" ничего не найдено.</p>
+            <p>Попробуйте сформулировать короче или посмотрите
+               <a href="{% url 'sitemap_page' %}">карту сайта</a>.</p>
+        </div>
+    {% else %}
+        <p class="search-total" role="status">Найдено материалов: {{ total }}</p>
+
+        {% if services %}
+            <h2>Услуги ({{ services.count }})</h2>
+            <ul class="result-list">
+                {% for s in services %}
+                    <li><a href="{{ s.get_absolute_url }}">{{ s.title|highlight:query }}</a>
+                        <p>{{ s.short_description|highlight:query }}</p></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if cases %}
+            <h2>Портфолио ({{ cases.count }})</h2>
+            <ul class="result-list">
+                {% for c in cases %}
+                    <li><a href="{{ c.get_absolute_url }}">{{ c.title|highlight:query }}</a>
+                        <p>{{ c.task|truncatechars:160|highlight:query }}</p></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if articles %}
+            <h2>Новости и статьи ({{ articles.count }})</h2>
+            <ul class="result-list">
+                {% for a in articles %}
+                    <li><a href="{{ a.get_absolute_url }}">{{ a.title|highlight:query }}</a>
+                        <p>{{ a.lead|highlight:query }}</p></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if reviews %}
+            <h2>Отзывы ({{ reviews.count }})</h2>
+            <ul class="result-list">
+                {% for r in reviews %}
+                    <li><a href="{% url 'reviews' %}">{{ r.author_name }}</a>
+                        <p>{{ r.text|truncatechars:160|highlight:query }}</p></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

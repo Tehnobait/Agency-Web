@@ -1,0 +1,45 @@
+<footer class="site-footer" role="contentinfo">
+    <div class="container footer-grid">
+        <div>
+            <h2 class="footer-title">Агентство "{{ site_name }}"</h2>
+            <p>Организуем свадьбы, детские праздники, юбилеи, корпоративные
+               и публичные мероприятия под ключ с 2015 года.</p>
+            <p><a class="btn btn-accent" href="{% url 'contacts' %}">Оставить заявку</a></p>
+        </div>
+
+        <nav aria-label="Меню в подвале">
+            <h2 class="footer-title">Разделы</h2>
+            <ul class="footer-list">
+                <li><a href="{% url 'home' %}">Главная</a></li>
+                <li><a href="{% url 'services' %}">Услуги</a></li>
+                <li><a href="{% url 'portfolio' %}">Портфолио</a></li>
+                <li><a href="{% url 'news' %}">Новости и статьи</a></li>
+                <li><a href="{% url 'reviews' %}">Отзывы</a></li>
+                <li><a href="{% url 'contacts' %}">Контакты</a></li>
+                <li><a href="{% url 'sitemap_page' %}">Карта сайта</a></li>
+            </ul>
+        </nav>
+
+        <div>
+            <h2 class="footer-title">Контакты</h2>
+            <ul class="footer-list">
+                <li><a href="tel:{{ site_phone }}">{{ site_phone }}</a></li>
+                <li><a href="mailto:{{ site_email }}">{{ site_email }}</a></li>
+                <li>{{ site_address }}</li>
+                <li>Пн-Пт 10:00-19:00, Сб 11:00-16:00</li>
+            </ul>
+            <p class="footer-theme">
+                {% if theme == 'accessible' %}
+                    <a href="{% url 'set_theme' 'default' %}">Обычная версия сайта</a>
+                {% else %}
+                    <a href="{% url 'set_theme' 'accessible' %}">Версия для слабовидящих</a>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="container footer-bottom">
+        <p>© 2025 Агентство "{{ site_name }}". Учебный проект производственной практики.</p>
+        <p><a href="{% url 'privacy' %}">Политика обработки персональных данных</a></p>
+    </div>
+</footer>

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои заявки - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Мои заявки</h1>
+
+    {% if requests %}
+        <table class="table">
+            <caption class="visually-hidden">Все заявки пользователя</caption>
+            <thead>
+                <tr><th scope="col">№</th><th scope="col">Создана</th>
+                    <th scope="col">Услуга</th><th scope="col">Дата события</th>
+                    <th scope="col">Гостей</th><th scope="col">Статус</th>
+                    <th scope="col">Менеджер</th><th scope="col"></th></tr>
+            </thead>
+            <tbody>
+            {% for r in requests %}
+                <tr>
+                    <td>{{ r.pk }}</td>
+                    <td>{{ r.created|date:"d.m.Y" }}</td>
+                    <td>{{ r.service|default:"-" }}</td>
+                    <td>{{ r.event_date|date:"d.m.Y"|default:"-" }}</td>
+                    <td>{{ r.guests|default:"-" }}</td>
+                    <td><span class="badge {{ r.status_css }}">
+                        <span aria-hidden="true">{{ r.status_icon }}</span>
+                        {{ r.get_status_display }}</span></td>
+                    <td>{{ r.manager.get_full_name|default:"назначается" }}</td>
+                    <td><a href="{{ r.get_absolute_url }}">Открыть</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% include 'includes/pagination.html' %}
+    {% else %}
+        <p class="empty">У вас пока нет заявок.
+           <a href="{% url 'services' %}">Посмотреть услуги</a>.</p>
+    {% endif %}
+</section>
+{% endblock %}

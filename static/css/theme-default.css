@@ -1,0 +1,71 @@
+/* ==========================================================================
+   Стандартная тема агентства: темно-фиолетовый (#4B0082), лавандовый (#D8BFD8),
+   золотой (#FFD700) и светло-серый фон (#F2F2F2).
+   Контраст основного текста (#333333) к фону (#FFFFFF): 12,6 : 1 (WCAG AA).
+   ========================================================================== */
+:root {
+    /* поверхности */
+    --bg:               #F2F2F2;
+    --surface:          #EAE3F0;
+    --card-bg:          #FFFFFF;
+    --hero-bg:          #D8BFD8;
+    --header-bg:        #FFFFFF;
+    --topbar-bg:        #4B0082;
+    --topbar-text:      #FFFFFF;
+    --topbar-link:      #D8BFD8;
+    --topbar-hover:     #FFD700;
+    --footer-bg:        #4B0082;
+    --footer-text:      #FFFFFF;
+
+    /* текст */
+    --text:             #333333;
+    --text-muted:       #5A5266;
+    --heading:          #4B0082;
+
+    /* основной и акцентный цвета */
+    --primary:          #4B0082;
+    --primary-hover:    #36005E;
+    --primary-contrast: #FFFFFF;
+    --accent:           #FFD700;
+    --accent-strong:    #C9A000;
+    --accent-contrast:  #4B0082;
+
+    /* ссылки */
+    --link:             #4B0082;
+    --link-hover:       #36005E;
+
+    /* границы и тени */
+    --border:           #D8D0E0;
+    --border-strong:    #A699B5;
+    --border-w:         1px;
+    --radius:           5px;
+    --radius-lg:        8px;
+    --shadow:           0 4px 10px rgba(0, 0, 0, 0.08);
+
+    /* фокус */
+    --focus-color:      #4B0082;
+    --focus-width:      3px;
+
+    /* типографика */
+    --font-base:        'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-display:     'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --fs-base:          16px;
+    --lh-base:          1.6;
+
+    /* зона нажатия */
+    --tap:              44px;
+
+    /* служебные */
+    --danger:           #B3261E;
+    --danger-bg:        #FDECEA;
+    --success-bg:       #EAF6EC;
+    --mark-bg:          #FFD700;
+    --mark-text:        #4B0082;
+
+    /* статусы заявок */
+    --st-new:           #1B5E9B;
+    --st-work:          #A8761F;
+    --st-approve:       #4B0082;
+    --st-done:          #1E7A3C;
+    --st-reject:        #B3261E;
+}

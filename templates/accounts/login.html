@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход в личный кабинет - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <div class="auth-box">
+        <h1>Вход в личный кабинет</h1>
+        <p>В кабинете доступны ваши заявки, переписка с менеджером и данные профиля.</p>
+
+        <form method="post" class="form" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+                <div class="form-row {% if field.errors %}has-error{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <p class="field-error" role="alert">{{ field.errors|join:' ' }}</p>{% endif %}
+                </div>
+            {% endfor %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            <button type="submit" class="btn btn-primary btn-lg">Войти</button>
+        </form>
+
+        <ul class="auth-links">
+            <li><a href="{% url 'register' %}">Зарегистрироваться</a></li>
+        </ul>
+    </div>
+</section>
+{% endblock %}

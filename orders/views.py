@@ -5,7 +5,6 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import User, Group
 from django.db.models import Count, Avg, Q
-from django.db.models.functions import TruncMonth
 from django.http import HttpResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import ListView
@@ -222,12 +221,11 @@ def analytics(request):
         )
         .order_by('-total')
     )
-    by_month = (
-        Request.objects.annotate(m=TruncMonth('created'))
-        .values('m')
-        .annotate(total=Count('id'))
-        .order_by('m')
+    from collections import Counter
+    month_counts = Counter(
+        dt.strftime('%Y-%m') for dt in Request.objects.values_list('created', flat=True) if dt
     )
+    by_month = [{'m': m, 'total': cnt} for m, cnt in sorted(month_counts.items())]
     by_status = Request.objects.values('status').annotate(total=Count('id')).order_by('-total')
 
     total = Request.objects.count()

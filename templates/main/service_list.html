@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Услуги агентства "{{ site_name }}" - организация праздников{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Услуги</h1>
+    <p class="lead">
+        Мы организуем мероприятия любого формата: от домашнего дня рождения на 10 человек
+        до корпоративного события на 300 гостей. Ниже - основные направления
+        с ориентировочными бюджетами. Точная стоимость рассчитывается по смете.
+    </p>
+
+    <nav class="filters" aria-label="Фильтр по категориям услуг">
+        <a class="chip {% if not active_category %}chip--active{% endif %}"
+           href="{% url 'services' %}">Все категории</a>
+        {% for cat in categories %}
+            <a class="chip {% if active_category == cat.slug %}chip--active{% endif %}"
+               href="?category={{ cat.slug }}">{{ cat.name }}</a>
+        {% endfor %}
+    </nav>
+
+    {% include 'includes/card_grid.html' with items=services kind='service' %}
+    {% include 'includes/pagination.html' %}
+</section>
+
+<div class="container section">
+    {% include 'includes/request_form.html' with form=request_form %}
+</div>
+{% endblock %}

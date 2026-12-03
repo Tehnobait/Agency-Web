@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Карта сайта - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Карта сайта</h1>
+    <p class="lead">Полный перечень разделов и материалов сайта агентства "{{ site_name }}".</p>
+
+    <div class="sitemap">
+        <div class="sitemap-col">
+            <h2>Основные разделы</h2>
+            <ul class="tree">
+                <li><a href="{% url 'home' %}">Главная</a></li>
+                <li>
+                    <a href="{% url 'services' %}">Услуги</a>
+                    <ul>
+                        {% for cat in categories %}
+                            <li>
+                                <a href="{% url 'services' %}?category={{ cat.slug }}">{{ cat.name }}</a>
+                                <ul>
+                                    {% for s in cat.services.all %}
+                                        <li><a href="{{ s.get_absolute_url }}">{{ s.title }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                <li>
+                    <a href="{% url 'portfolio' %}">Портфолио</a>
+                    <ul>
+                        {% for c in cases %}
+                            <li><a href="{{ c.get_absolute_url }}">{{ c.title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sitemap-col">
+            <h2>Публикации и обратная связь</h2>
+            <ul class="tree">
+                <li>
+                    <a href="{% url 'news' %}">Новости и статьи</a>
+                    <ul>
+                        {% for cat in article_categories %}
+                            <li><a href="{% url 'news' %}?category={{ cat.slug }}">{{ cat.name }}</a></li>
+                        {% endfor %}
+                        {% for a in articles %}
+                            <li><a href="{{ a.get_absolute_url }}">{{ a.title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                <li><a href="{% url 'reviews' %}">Отзывы</a></li>
+                <li><a href="{% url 'contacts' %}">Контакты</a></li>
+                <li><a href="{% url 'privacy' %}">Политика обработки персональных данных</a></li>
+            </ul>
+
+            <h2>Личный кабинет</h2>
+            <ul class="tree">
+                <li><a href="{% url 'login' %}">Вход</a></li>
+                <li><a href="{% url 'register' %}">Регистрация</a></li>
+                <li><a href="{% url 'profile' %}">Профиль и мои заявки</a></li>
+            </ul>
+
+            <h2>Служебные страницы</h2>
+            <ul class="tree">
+                <li><a href="{% url 'sitemap_page' %}">Карта сайта (эта страница)</a></li>
+                <li><a href="{% url 'sitemap_xml' %}">sitemap.xml для поисковых систем</a></li>
+                <li><a href="/stranica-kotoroj-net/">Пример страницы 404</a></li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

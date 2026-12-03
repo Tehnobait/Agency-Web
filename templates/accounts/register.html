@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <div class="auth-box">
+        <h1>Регистрация</h1>
+        <p>После регистрации вы сможете отслеживать статус заявок, переписываться
+           с менеджером и оставлять отзывы.</p>
+
+        <form method="post" class="form" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form.visible_fields %}
+                {% if field.name != 'consent' %}
+                    <div class="form-row {% if field.errors %}has-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}{% if field.field.required %}
+                            <span class="req" aria-hidden="true">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+                        {% if field.errors %}
+                            <p class="field-error" role="alert">{{ field.errors|join:' ' }}</p>{% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <div class="form-row consent {% if form.consent.errors %}has-error{% endif %}">
+                <label class="checkbox">{{ form.consent }}
+                    <span>Согласен на обработку персональных данных
+                        (<a href="{% url 'privacy' %}" target="_blank" rel="noopener">политика</a>)</span>
+                </label>
+                {% if form.consent.errors %}
+                    <p class="field-error" role="alert">{{ form.consent.errors|join:' ' }}</p>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">Зарегистрироваться</button>
+        </form>
+
+        <p class="auth-links"><a href="{% url 'login' %}">У меня уже есть аккаунт</a></p>
+    </div>
+</section>
+{% endblock %}

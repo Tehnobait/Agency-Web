@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Заявка №{{ req.pk }} - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Заявка №{{ req.pk }}</h1>
+    <p><span class="badge {{ req.status_css }}">
+        <span aria-hidden="true">{{ req.status_icon }}</span>
+        {{ req.get_status_display }}</span>
+        от {{ req.created|date:"d.m.Y H:i" }}</p>
+
+    <div class="cabinet">
+        <div class="cabinet-main">
+            <h2>Параметры заявки</h2>
+            <dl class="contacts-dl">
+                <dt>Услуга</dt><dd>{{ req.service|default:"не выбрана" }}</dd>
+                <dt>Тип мероприятия</dt><dd>{{ req.get_event_type_display|default:"-" }}</dd>
+                <dt>Дата мероприятия</dt><dd>{{ req.event_date|date:"d.m.Y"|default:"не указана" }}</dd>
+                <dt>Гостей</dt><dd>{{ req.guests|default:"-" }}</dd>
+                <dt>Бюджет</dt>
+                <dd>{% if req.budget %}{{ req.budget|floatformat:0|intcomma }} ₽{% else %}уточняется{% endif %}</dd>
+                <dt>Менеджер</dt><dd>{{ req.manager.get_full_name|default:"назначается" }}</dd>
+                <dt>Комментарий</dt><dd>{{ req.comment|linebreaksbr|default:"-" }}</dd>
+            </dl>
+
+            <h2>Переписка с менеджером</h2>
+            <div class="chat">
+                {% for m in messages_list %}
+                    <div class="chat-msg {% if m.author == user %}chat-msg--own{% endif %}">
+                        <p class="chat-meta">
+                            <strong>{{ m.author.get_full_name|default:m.author.username }}</strong>
+                            <time datetime="{{ m.created|date:'c' }}">{{ m.created|date:"d.m.Y H:i" }}</time>
+                        </p>
+                        <p>{{ m.text|linebreaksbr }}</p>
+                    </div>
+                {% empty %}
+                    <p class="empty">Сообщений пока нет. Напишите первым - менеджер ответит
+                       в рабочее время.</p>
+                {% endfor %}
+            </div>
+
+            <form method="post" class="form">
+                {% csrf_token %}
+                <div class="form-row">
+                    <label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
+                    {{ form.text }}
+                    {% if form.text.errors %}
+                        <p class="field-error" role="alert">{{ form.text.errors|join:' ' }}</p>{% endif %}
+                </div>
+                <button type="submit" class="btn btn-primary">Отправить сообщение</button>
+            </form>
+        </div>
+
+        <aside class="cabinet-nav">
+            <h2>Навигация</h2>
+            <ul>
+                <li><a href="{% url 'my_requests' %}">&larr; Все мои заявки</a></li>
+                <li><a href="{% url 'profile' %}">Профиль</a></li>
+                {% if is_staff_member %}
+                    <li><a href="{% url 'staff_request_update' req.pk %}">Режим обработки</a></li>
+                {% endif %}
+            </ul>
+            <h2>Нужна срочная связь?</h2>
+            <p><a href="tel:{{ site_phone }}">{{ site_phone }}</a></p>
+        </aside>
+    </div>
+</section>
+{% endblock %}

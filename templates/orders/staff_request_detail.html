@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Обработка заявки №{{ req.pk }} - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1>Обработка заявки №{{ req.pk }}</h1>
+
+    <div class="cabinet">
+        <div class="cabinet-main">
+            <h2>Данные клиента</h2>
+            <dl class="contacts-dl">
+                <dt>Имя</dt><dd>{{ req.name }}</dd>
+                <dt>Телефон</dt><dd><a href="tel:{{ req.phone }}">{{ req.phone }}</a></dd>
+                <dt>E-mail</dt><dd>{{ req.email|default:"-" }}</dd>
+                <dt>Учётная запись</dt>
+                <dd>{% if req.user %}{{ req.user.email }}{% else %}не зарегистрирован{% endif %}</dd>
+                <dt>Согласие на обработку ПДн</dt>
+                <dd>{% if req.consent %}получено{% else %}<strong>нет</strong>{% endif %}</dd>
+                <dt>Источник</dt><dd>{{ req.get_source_display }}</dd>
+                <dt>Комментарий клиента</dt><dd>{{ req.comment|linebreaksbr|default:"-" }}</dd>
+            </dl>
+
+            <h2>Изменение статуса</h2>
+            <form method="post" class="form form-grid">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-row">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <div class="form-row form-row--full">
+                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                </div>
+            </form>
+
+            <h2>Переписка</h2>
+            <div class="chat">
+                {% for m in messages_list %}
+                    <div class="chat-msg {% if m.author == user %}chat-msg--own{% endif %}">
+                        <p class="chat-meta">
+                            <strong>{{ m.author.get_full_name|default:m.author.username }}</strong>
+                            <time datetime="{{ m.created|date:'c' }}">{{ m.created|date:"d.m.Y H:i" }}</time>
+                            {% if not m.is_read %}<span class="badge badge-new">новое</span>{% endif %}
+                        </p>
+                        <p>{{ m.text|linebreaksbr }}</p>
+                    </div>
+                {% empty %}
+                    <p class="empty">Переписки нет.</p>
+                {% endfor %}
+            </div>
+            <p><a class="btn btn-ghost" href="{% url 'request_detail' req.pk %}">
+                Перейти в режим переписки</a></p>
+        </div>
+
+        <aside class="cabinet-nav">
+            <h2>Навигация</h2>
+            <ul>
+                <li><a href="{% url 'staff_requests' %}">&larr; К списку заявок</a></li>
+                <li><a href="{% url 'analytics' %}">Аналитика</a></li>
+                <li><a href="/admin/orders/request/{{ req.pk }}/change/">Открыть в админке</a></li>
+            </ul>
+            <h2>Регламент</h2>
+            <ol class="small-list">
+                <li>Связаться с клиентом в течение рабочего дня.</li>
+                <li>Перевести заявку в "В работе".</li>
+                <li>Направить смету, статус "Согласование сметы".</li>
+                <li>После мероприятия - "Выполнена", запросить отзыв.</li>
+            </ol>
+        </aside>
+    </div>
+</section>
+{% endblock %}
