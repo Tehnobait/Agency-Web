@@ -176,7 +176,7 @@ def staff_create_client(request):
         group, _ = Group.objects.get_or_create(name='Client')
         group.user_set.add(user)
 
-        Request.objects.create(
+        req_obj = Request.objects.create(
             user=user,
             manager=request.user,
             name=user.get_full_name(),
@@ -185,13 +185,13 @@ def staff_create_client(request):
             comment=form.cleaned_data.get('comment', ''),
             consent=True,
             source='phone',
-            status='work',
+            status='new',
         )
 
         link = send_set_password_link(request, user)
-        flash.success(
+        flash.info(
             request,
-            f'Клиент {user.get_full_name()} создан, заявка зарегистрирована. '
+            f'Клиент {user.get_full_name()} создан, заявка №{req_obj.pk} зарегистрирована в статусе "Новая". '
             f'Ссылка для установки пароля: {link}',
         )
         return redirect('staff_requests')

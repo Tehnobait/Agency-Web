@@ -7,7 +7,7 @@
 Python 3.12, Django 5.0, MySQL/MariaDB (XAMPP), HTML5/CSS3/JS. CMS не используется.
 
 ## Возможности
-- 8 основных страниц: главная, о компании, услуги портфолио, новости, отзывы контакты, личный кабинет
+- 7 основных страниц: главная, услуги, портфолио, новости, отзывы контакты, личный кабинет
 - служебные страницы: карта сайта, 404, страница обработки персональных данных
 - две темы оформления: стандартная и для слабовидящих
 - приём и обработка заявок, переписка клиент - менеджер
@@ -20,6 +20,10 @@ python -m venv venv && venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env      # заполнить значения
 python manage.py migrate
-python manage.py loaddata demo_data
+python manage.py seed_demo
 python manage.py createsuperuser 
 python manage.py runserver
+
+## Тестовые учётные записи (создаются командой `seed_demo`)
+- Менеджер (группа `Staff`): `staff_muiv` / `Muiv123033!`
+- Клиент (группа `Client`): `client_muiv` / `Muiv123033!`

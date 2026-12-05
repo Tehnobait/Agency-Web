@@ -20,7 +20,6 @@
                 <dt>Источник</dt><dd>{{ req.get_source_display }}</dd>
                 <dt>Комментарий клиента</dt><dd>{{ req.comment|linebreaksbr|default:"-" }}</dd>
             </dl>
-
             <h2>Изменение статуса</h2>
             <form method="post" class="form form-grid">
                 {% csrf_token %}
