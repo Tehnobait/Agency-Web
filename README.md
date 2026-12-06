@@ -16,7 +16,8 @@ Python 3.12, Django 5.0, MySQL/MariaDB (XAMPP), HTML5/CSS3/JS. CMS не испо
 
 ## Локальный запуск
 ```bash
-python -m venv venv && venv\Scripts\activate
+python -m venv venv
+venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env      # заполнить значения
 python manage.py migrate
